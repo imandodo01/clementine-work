@@ -41,7 +41,10 @@ export default function App() {
   useEffect(() => {
     if (!mobileOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMobile();
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileMenuRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
