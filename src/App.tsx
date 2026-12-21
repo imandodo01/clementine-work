@@ -23,7 +23,15 @@ export default function App() {
   const [active, setActive] = useState("#home");
   const screenshotGalleryRef = useRef<HTMLDivElement>(null);
   const [screenshotIndex, setScreenshotIndex] = useState(0);
-  const scrollScreenshot = (direction: number) => screenshotGalleryRef.current?.scrollBy({ left: direction * screenshotGalleryRef.current.clientWidth, behavior: "smooth" });
+  const scrollScreenshot = (direction: number) => {
+    const gallery = screenshotGalleryRef.current;
+    if (!gallery) return;
+
+    gallery.scrollBy({
+      left: direction * gallery.clientWidth,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
   const closeMobile = () => setMobileOpen(false);
 
   return (
@@ -82,14 +90,14 @@ export default function App() {
               <p>A local-first retail reporting tool for monthly brand and category performance, market-share analysis, and an editable, Quantity-led PowerPoint business review. A Windows x64 portable build is also available.</p>
             </div>
             <div className={styles.featuredWorkSlider}>
-              <div className={styles.featuredWorkGallery} ref={screenshotGalleryRef} aria-label="Retail Brand and Category Report application screenshots" tabIndex={0} onScroll={(event) => setScreenshotIndex(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
+              <div className={styles.featuredWorkGallery} ref={screenshotGalleryRef} role="region" aria-roledescription="carousel" aria-label="Retail Brand and Category Report application screenshots" tabIndex={0} onScroll={(event) => setScreenshotIndex(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
                 <figure><img src="/images/retail-report-generator/image1.png" alt="Workbook upload, worksheet selection, and data validation dashboard" loading="lazy" /><figcaption>01 / Workbook validation</figcaption></figure>
                 <figure><img src="/images/retail-report-generator/image2.png" alt="Controller main category subtotal and subcategory monthly growth tables" loading="lazy" /><figcaption>02 / Controller growth</figcaption></figure>
                 <figure><img src="/images/retail-report-generator/image3.png" alt="Accessories category monthly net sales and quantity growth table" loading="lazy" /><figcaption>03 / Accessories growth</figcaption></figure>
                 <figure><img src="/images/retail-report-generator/image4.png" alt="Product attribute extraction coverage in the presentation generator" loading="lazy" /><figcaption>04 / Presentation generator</figcaption></figure>
               </div>
               <div className={styles.featuredWorkSliderControls}>
-                <span>Screenshot {screenshotIndex + 1} / 4</span>
+                <span aria-live="polite" aria-atomic="true">Screenshot {screenshotIndex + 1} / 4</span>
                 <div><button type="button" aria-label="Previous screenshot" onClick={() => scrollScreenshot(-1)} disabled={screenshotIndex === 0}>←</button><button type="button" aria-label="Next screenshot" onClick={() => scrollScreenshot(1)} disabled={screenshotIndex === 3}>→</button></div>
               </div>
             </div>
