@@ -8,6 +8,10 @@ describe("Clementine Work", () => {
     expect(markup.indexOf("Selected work.")).toBeLessThan(markup.indexOf("Build. Craft. Explore."));
     expect(markup).toContain("INDEPENDENT DIGITAL WORKSHOP");
     expect(markup).toContain('aria-label="Main navigation"');
+    expect(markup).toContain('aria-controls="primary-navigation"');
+    expect(markup).toContain('id="primary-navigation"');
+    expect(markup).toContain('fetchPriority="high"');
+    expect(markup).toContain('decoding="async"');
     expect(markup).toContain('aria-label="Collapse sidebar"');
     expect(markup).toContain("steampunk-skull");
     expect(markup).toContain("Retail Brand &amp; Category Report");
