@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
 import skullArtwork from "../images/steampunk-skull.png";
 
@@ -20,6 +20,7 @@ function Mark({ name }: { name: "menu" | "close" | "collapse" }) {
 export default function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState("#home");
   const screenshotGalleryRef = useRef<HTMLDivElement>(null);
   const [screenshotIndex, setScreenshotIndex] = useState(0);
@@ -32,23 +33,35 @@ export default function App() {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
-  const closeMobile = () => setMobileOpen(false);
+  const closeMobile = () => {
+    setMobileOpen(false);
+    mobileMenuRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMobile();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
 
   return (
     <div className={styles.appShell}>
       <a className={styles.skipLink} href="#main">Skip to content</a>
-      <button className={styles.mobileMenu} type="button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>
+      <button className={styles.mobileMenu} type="button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="primary-navigation" ref={mobileMenuRef} onClick={() => setMobileOpen((open) => !open)}>
         <Mark name={mobileOpen ? "close" : "menu"} />
       </button>
       {mobileOpen && <button className={styles.scrim} type="button" aria-label="Close navigation" onClick={closeMobile} />}
-      <aside className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""} ${mobileOpen ? styles.sidebarOpen : ""}`}>
+      <aside aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""} ${mobileOpen ? styles.sidebarOpen : ""}`}>
         <a className={styles.brand} href="#home" onClick={() => { setActive("#home"); closeMobile(); }}>
           <span className={styles.brandMark}>CW</span>
           <span className={styles.brandText}>CLEMENTINE<small>INDEPENDENT DIGITAL WORKSHOP</small></span>
         </a>
-        <nav className={styles.navigation} aria-label="Main navigation">
+        <nav id="primary-navigation" className={styles.navigation} aria-label="Main navigation">
           {navigation.map((item, index) => (
-            <a key={item.href} href={item.href} className={active === item.href ? styles.navActive : ""} aria-current={active === item.href ? "location" : undefined} title={collapsed ? item.label : undefined} onClick={() => { setActive(item.href); closeMobile(); }}>
+            <a key={item.href} href={item.href} className={active === item.href ? styles.navActive : ""} aria-current={active === item.href ? "location" : undefined} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined} onClick={() => { setActive(item.href); closeMobile(); }}>
               <span className={styles.navIndex}>0{index + 1}</span><span>{item.label}</span>
             </a>
           ))}
@@ -70,7 +83,7 @@ export default function App() {
           </div>
           <div className={styles.heroEmblem} aria-hidden="true">
             <div className={styles.emblemFrame}>
-              <img src={skullArtwork} alt="" />
+              <img src={skullArtwork} alt="" fetchPriority="high" decoding="async" />
               <span className={styles.emblemMark}>CW / 001</span>
             </div>
             <span className={styles.drawingLabel}>DESIGN / ENGINEERING / ITERATION</span>
@@ -91,10 +104,10 @@ export default function App() {
             </div>
             <div className={styles.featuredWorkSlider}>
               <div className={styles.featuredWorkGallery} ref={screenshotGalleryRef} role="region" aria-roledescription="carousel" aria-label="Retail Brand and Category Report application screenshots" tabIndex={0} onScroll={(event) => setScreenshotIndex(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
-                <figure><img src="/images/retail-report-generator/image1.png" alt="Workbook upload, worksheet selection, and data validation dashboard" loading="lazy" /><figcaption>01 / Workbook validation</figcaption></figure>
-                <figure><img src="/images/retail-report-generator/image2.png" alt="Controller main category subtotal and subcategory monthly growth tables" loading="lazy" /><figcaption>02 / Controller growth</figcaption></figure>
-                <figure><img src="/images/retail-report-generator/image3.png" alt="Accessories category monthly net sales and quantity growth table" loading="lazy" /><figcaption>03 / Accessories growth</figcaption></figure>
-                <figure><img src="/images/retail-report-generator/image4.png" alt="Product attribute extraction coverage in the presentation generator" loading="lazy" /><figcaption>04 / Presentation generator</figcaption></figure>
+                <figure><img src="/images/retail-report-generator/image1.png" alt="Workbook upload, worksheet selection, and data validation dashboard" loading="lazy" decoding="async" /><figcaption>01 / Workbook validation</figcaption></figure>
+                <figure><img src="/images/retail-report-generator/image2.png" alt="Controller main category subtotal and subcategory monthly growth tables" loading="lazy" decoding="async" /><figcaption>02 / Controller growth</figcaption></figure>
+                <figure><img src="/images/retail-report-generator/image3.png" alt="Accessories category monthly net sales and quantity growth table" loading="lazy" decoding="async" /><figcaption>03 / Accessories growth</figcaption></figure>
+                <figure><img src="/images/retail-report-generator/image4.png" alt="Product attribute extraction coverage in the presentation generator" loading="lazy" decoding="async" /><figcaption>04 / Presentation generator</figcaption></figure>
               </div>
               <div className={styles.featuredWorkSliderControls}>
                 <span aria-live="polite" aria-atomic="true">Screenshot {screenshotIndex + 1} / 4</span>
